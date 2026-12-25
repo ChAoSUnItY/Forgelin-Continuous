@@ -14,9 +14,9 @@ import org.apache.logging.log4j.LogManager
 object Forgelin {
     val LOGGER = LogManager.getLogger("Forgelin-Continuous")
 
-    const val MOD_ID = "forgelin_continuous"
-    const val MOD_NAME = "Forgelin Continuous"
-    const val MOD_VERSION = "@version@"
+    const val MOD_ID = Tags.MOD_ID
+    const val MOD_NAME = Tags.MOD_NAME
+    const val MOD_VERSION = Tags.VERSION
     const val ADAPTER = "io.github.chaosunity.forgelin.KotlinAdapter"
 
     @Mod.EventHandler

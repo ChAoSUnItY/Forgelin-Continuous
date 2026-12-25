@@ -29,10 +29,9 @@ buildscript {
 plugins {
     java
     kotlin("jvm") version libs.versions.kotlinVersion
-    id("net.kyori.blossom") version "1.3.1"
-    id("com.github.johnrengelman.shadow") version "7.0.0"
-    id("com.gtnewhorizons.retrofuturagradle") version "1.3.27"
-    id("org.jetbrains.gradle.plugin.idea-ext") version "1.1.7"
+    id("com.gradleup.shadow") version "9.6.0"
+    id("com.gtnewhorizons.retrofuturagradle") version "2.0.10"
+    id("org.jetbrains.gradle.plugin.idea-ext") version "1.4.1"
     `maven-publish`
 }
 
@@ -61,9 +60,13 @@ minecraft {
 
     // Set username here, the UUID will be looked up automatically
     username.set("Developer")
+
+    injectedTags.put("VERSION", modVersion)
+    injectedTags.put("MOD_NAME", modName)
+    injectedTags.put("MOD_ID", modId)
 }
 
-val shade: Configuration by configurations.creating
+val shade = configurations.create("shade")
 
 configurations {
     implementation.get().extendsFrom(shade)
@@ -87,9 +90,8 @@ dependencies {
     shade("org.jetbrains.kotlinx:kotlinx-serialization-json:$serializationVersion")
 }
 
-blossom {
-    replaceTokenIn("src/main/kotlin/io/github/chaosunity/forgelin/Forgelin.kt")
-    replaceToken("@version@", modVersion)
+tasks.injectTags.configure {
+    outputClassName.set("${modGroup}.Tags")
 }
 
 tasks.withType<ShadowJar> {
@@ -134,6 +136,11 @@ tasks.withType<Jar> {
             }
         }
     })
+}
+
+tasks.withType<AbstractTestTask>().configureEach {
+    // FIXME: Investigate whether we need the test or not.
+    failOnNoDiscoveredTests = false
 }
 
 idea {
@@ -187,4 +194,20 @@ publishing {
             }
         }
     }
+}
+
+tasks.named("compilePatchedMcKotlin") {
+    dependsOn("decompressDecompiledSources")
+}
+
+tasks.named("compileInjectedTagsKotlin") {
+    dependsOn("injectTags")
+}
+
+tasks.named("compileMcLauncherKotlin") {
+    dependsOn("createMcLauncherFiles")
+}
+
+tasks.named("processIdeaSettings").configure {
+    dependsOn("injectTags")
 }
